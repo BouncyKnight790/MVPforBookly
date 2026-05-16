@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bookly MVP</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #071018;
+      --panel: #101923;
+      --panel-2: #17212c;
+      --white: #ffffff;
+      --text: #121823;
+      --muted: #6f7681;
+      --line: #dfe3e8;
+      --gold: #aa9650;
+      --gold-dark: #8d7a39;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+      --soft-shadow: 0 10px 30px rgba(0, 0, 0, 0.14);
+      --radius-xl: 42px;
+      --radius-lg: 28px;
+      --radius-md: 18px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Poppins", sans-serif;
+      background: radial-gradient(circle at top, #142131 0%, var(--bg) 48%, #03070b 100%);
+      color: var(--white);
+      display: flex;
+      justify-content: center;
+      overflow-x: hidden;
+    }
+
+    button,
+    input,
+    a {
+      font: inherit;
+    }
+
+    button,
+    a {
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .phone {
+      width: min(100%, 450px);
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 70px rgba(0, 0, 0, 0.35);
+    }
+
+    .screen {
+      min-height: 100vh;
+      display: none;
+      padding-bottom: 110px;
+      animation: fadeUp 0.35s ease both;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .notch {
+      width: 128px;
+      height: 26px;
+      border-radius: 0 0 18px 18px;
+      background: #171717;
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      opacity: 0.92;
+    }
+
+    .hero-login {
+      min-height: 100vh;
+      background:
+        linear-gradient(180deg, rgba(7, 16, 24, 0.20), rgba(7, 16, 24, 0.88)),
+        url("https://images.unsplash.com/photo-1582555172866-f73bb12a2ab3?auto=format&fit=crop&w=900&q=85");
+      background-size: cover;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 150px 30px 70px;
+    }
+
+    .hero-login h1 {
+      margin: 0;
+      width: 100%;
+      text-align: center;
+      font-size: clamp(28px, 7vw, 36px);
+      line-height: 1.14;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      text-shadow: 0 8px 22px rgba(0,0,0,0.55);
+    }
+
+    .login-actions {
+      width: 100%;
+      display: grid;
+      gap: 16px;
+    }
+
+    .btn {
+      width: 100%;
+      height: 70px;
+      border: 0;
+      border-radius: 8px;
+      font-size: 19px;
+      font-weight: 500;
+      letter-spacing: 0.3px;
+      transition: 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+
+    .btn-light {
+      background: var(--white);
+      color: #252a32;
+    }
+
+    .btn-gold {
+      background: var(--gold);
+      color: #20242b;
+    }
+
+    .topbar {
+      padding: 58px 26px 18px;
+      display: grid;
+      grid-template-columns: 42px 1fr 42px;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand {
+      color: var(--gold);
+      font-size: 25px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      text-align: center;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      background: transparent;
+      color: var(--gold);
+      display: grid;
+      place-items: center;
+      border-radius: 999px;
+      transition: 0.2s ease;
+    }
+
+    .icon-btn:hover {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .greeting {
+      padding: 0 30px;
+      margin-top: 0;
+      font-size: clamp(25px, 6vw, 31px);
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    .search-wrap {
+      padding: 16px 14px 28px;
+    }
+
+    .search-row {
+      display: grid;
+      grid-template-columns: 1fr 62px;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .search {
+      height: 62px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.28);
+      background: var(--panel);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 24px;
+      color: #cfd5dc;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,0.03);
+    }
+
+    .dice-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 21px;
+      border: 1px solid rgba(255,255,255,0.22);
+      background: var(--gold);
+      color: #101923;
+      display: grid;
+      place-items: center;
+      box-shadow: var(--soft-shadow);
+      transition: 0.2s ease;
+    }
+
+    .dice-btn:hover {
+      transform: translateY(-2px) rotate(-4deg);
+      filter: brightness(1.04);
+    }
+
+    .search-results {
+      display: none;
+      margin: 18px 18px 0;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 26px;
+      overflow: hidden;
+    }
+
+    .search-results.show {
+      display: block;
+    }
+
+    .result-item {
+      width: 100%;
+      border: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+      background: transparent;
+      color: white;
+      display: grid;
+      grid-template-columns: 52px 1fr;
+      gap: 14px;
+      align-items: center;
+      padding: 14px;
+      text-align: left;
+    }
+
+    .result-item:last-child {
+      border-bottom: 0;
+    }
+
+    .result-item img {
+      width: 52px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 4px;
+      box-shadow: 0 8px 18px rgba(0,0,0,0.22);
+    }
+
+    .result-item strong {
+      display: block;
+      font-size: 15px;
+      margin-bottom: 3px;
+    }
+
+    .result-item span {
+      color: #b8c0c9;
+      font-size: 13px;
+    }
+
+    .search input {
+      width: 100%;
+      background: transparent;
+      border: 0;
+      outline: 0;
+      color: white;
+      font-size: 18px;
+    }
+
+    .search input::placeholder {
+      color: #a9b0ba;
+    }
+
+    .recommend-card {
+      margin: 8px 18px 0;
+      min-height: 560px;
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      background: var(--white);
+      color: var(--text);
+      padding: 42px 0 28px;
+      position: relative;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .eyebrow {
+      margin: 0 0 20px;
+      color: #6e737b;
+      font-size: 12px;
+      letter-spacing: 8px;
+      text-align: center;
+      font-weight: 700;
+    }
+
+    .book-title {
+      margin: 0;
+      text-align: center;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .book-author {
+      margin: 5px 0 28px;
+      text-align: center;
+      color: #232936;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .cover-stage {
+      height: 285px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .cover {
+      width: 46%;
+      max-width: 210px;
+      aspect-ratio: 0.68;
+      object-fit: cover;
+      box-shadow: 0 18px 30px rgba(0,0,0,0.3);
+      transition: 0.25s ease;
+    }
+
+    .cover.side {
+      position: absolute;
+      width: 32%;
+      opacity: 0.96;
+      transform: scale(0.88);
+    }
+
+    .cover.left {
+      left: -34px;
+    }
+
+    .cover.right {
+      right: -34px;
+    }
+
+    .cover:hover {
+      transform: translateY(-4px) scale(1.01);
+    }
+
+    .cover.side:hover {
+      transform: translateY(-4px) scale(0.90);
+    }
+
+    .card-actions {
+      margin: 28px auto 0;
+      width: 62%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: #1b2028;
+    }
+
+    .details-link {
+      border-bottom: 2px solid currentColor;
+      padding-bottom: 3px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .section-title {
+      margin: 0;
+      text-align: center;
+      color: #dce2e9;
+      letter-spacing: 9px;
+      font-weight: 600;
+      font-size: 19px;
+      text-transform: uppercase;
+    }
+
+    .library-panel {
+      margin-top: 22px;
+      min-height: calc(100vh - 130px);
+      background: var(--white);
+      color: var(--text);
+      border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+      padding: 30px 0 120px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .library-count {
+      text-align: center;
+      color: #232936;
+      font-size: 17px;
+      font-weight: 600;
+      margin-bottom: 40px;
+    }
+
+    .library-count strong {
+      display: inline-block;
+      color: var(--gold);
+      font-size: 39px;
+      font-weight: 500;
+      margin: 0 10px;
+      transform: translateY(5px);
+    }
+
+    .book-row {
+      display: grid;
+      grid-template-columns: 170px 1fr;
+      gap: 18px;
+      padding: 28px 28px 36px 54px;
+      position: relative;
+      border-bottom: 1px solid #edf0f2;
+      min-height: 235px;
+    }
+
+    .rank {
+      position: absolute;
+      left: 24px;
+      top: 48px;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #fff;
+      color: #111923;
+      font-size: 25px;
+      font-weight: 600;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 5px 14px rgba(0,0,0,0.18);
+      z-index: 2;
+    }
+
+    .row-cover {
+      width: 116px;
+      height: 174px;
+      object-fit: cover;
+      box-shadow: 0 9px 22px rgba(0,0,0,0.20);
+      justify-self: end;
+      align-self: start;
+    }
+
+    .row-info {
+      padding-top: 6px;
+      min-width: 0;
+    }
+
+    .row-info h3 {
+      margin: 0 0 5px;
+      font-size: 22px;
+      line-height: 1.22;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .row-info p {
+      margin: 0 0 44px;
+      color: #252b35;
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .progress-label {
+      color: #707782;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .progress {
+      height: 6px;
+      width: 100%;
+      border-radius: 999px;
+      background: #dde1e5;
+      overflow: hidden;
+    }
+
+    .progress span {
+      display: block;
+      height: 100%;
+      border-radius: inherit;
+      background: #101923;
+    }
+
+    .details-screen {
+      padding: 54px 22px 120px;
+    }
+
+    .detail-card {
+      background: white;
+      color: var(--text);
+      border-radius: var(--radius-xl);
+      padding: 30px 24px;
+      box-shadow: var(--shadow);
+      margin-top: 18px;
+    }
+
+    .detail-hero {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .detail-hero img {
+      width: 130px;
+      height: 195px;
+      object-fit: cover;
+      box-shadow: var(--soft-shadow);
+    }
+
+    .detail-hero h1 {
+      margin: 0;
+      font-size: 25px;
+      line-height: 1.18;
+    }
+
+    .detail-hero p {
+      margin: 8px 0 16px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      padding: 7px 10px;
+      border-radius: 999px;
+      background: #f0f2f4;
+      color: #2c333e;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .description {
+      margin: 24px 0;
+      color: #3d444e;
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    .primary-action {
+      height: 58px;
+      border-radius: 18px;
+      background: var(--gold);
+      color: #171b21;
+      border: 0;
+      width: 100%;
+      font-weight: 800;
+      font-size: 16px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(100%, 450px);
+      height: 108px;
+      border-radius: 40px 40px 0 0;
+      background: rgba(255,255,255,0.94);
+      color: #101923;
+      box-shadow: 0 -18px 38px rgba(0,0,0,0.18);
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      align-items: center;
+      z-index: 30;
+      backdrop-filter: blur(16px);
+    }
+
+    .bottom-nav.show {
+      display: grid;
+    }
+
+    .nav-item {
+      height: 86px;
+      display: grid;
+      place-items: center;
+      color: #111923;
+      border: 0;
+      background: transparent;
+      transition: 0.2s ease;
+    }
+
+    .nav-item.active {
+      color: var(--gold);
+    }
+
+    .nav-item svg {
+      width: 34px;
+      height: 34px;
+      stroke-width: 2;
+    }
+
+    .empty-state {
+      margin: 26px 18px 0;
+      padding: 22px;
+      border-radius: 26px;
+      background: rgba(255,255,255,0.07);
+      border: 1px solid rgba(255,255,255,0.08);
+      display: none;
+      color: #d9e0e8;
+      text-align: center;
+    }
+
+    @media (max-width: 390px) {
+      .book-row {
+        grid-template-columns: 135px 1fr;
+        gap: 15px;
+        padding-left: 38px;
+        padding-right: 22px;
+      }
+
+      .rank {
+        left: 12px;
+      }
+
+      .row-cover {
+        width: 102px;
+        height: 153px;
+      }
+
+      .row-info h3 {
+        font-size: 19px;
+      }
+
+      .detail-hero {
+        grid-template-columns: 105px 1fr;
+      }
+
+      .detail-hero img {
+        width: 105px;
+        height: 158px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <div class="notch"></div>
+
+    <section id="login" class="screen active">
+      <div class="hero-login">
+        <h1>Welcome to<br>Bookly!</h1>
+        <div class="login-actions">
+          <button class="btn btn-light" data-go="home">Continue as guest</button>
+          <button class="btn btn-gold" data-go="home">Login/Create Account</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="home" class="screen">
+      <header class="topbar">
+        <span></span>
+        <div class="brand">Bookly</div>
+        <button class="icon-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </header>
+
+      <h1 class="greeting">Welcome Back, Faris</h1>
+
+      <div class="search-wrap">
+        <div class="search-row">
+          <label class="search">
+            <input id="searchInput" type="search" placeholder="Search for a book" autocomplete="off">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          </label>
+          <button class="dice-btn" id="randomBtn" aria-label="Random book">
+            <svg viewBox="0 0 24 24" width="33" height="33" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="4" y="4" width="16" height="16" rx="4"/>
+              <circle cx="8.5" cy="8.5" r="1.2" fill="currentColor"/>
+              <circle cx="15.5" cy="8.5" r="1.2" fill="currentColor"/>
+              <circle cx="12" cy="12" r="1.2" fill="currentColor"/>
+              <circle cx="8.5" cy="15.5" r="1.2" fill="currentColor"/>
+              <circle cx="15.5" cy="15.5" r="1.2" fill="currentColor"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="empty-state" id="emptyState">No matching books found. Try searching: Atomic Habits.</div>
+      <div class="search-results" id="searchResults"></div>
+
+      <article class="recommend-card" id="recommendCard">
+        <p class="eyebrow">BASED ON YOUR LAST READ</p>
+        <h2 class="book-title">The Fourth Wing</h2>
+        <p class="book-author">Rebecca Yarros</p>
+
+        <div class="cover-stage">
+          <img class="cover side left" src="https://covers.openlibrary.org/b/id/12645122-L.jpg" alt="Frankenstein cover">
+          <img class="cover" src="https://upload.wikimedia.org/wikipedia/en/d/dd/Fourth_Wing_Cover_Art.jpeg" alt="The Fourth Wing cover">
+          <img class="cover side right" src="https://covers.openlibrary.org/b/id/10594766-L.jpg" alt="Her Body and Other Parties cover">
+        </div>
+
+        <div class="card-actions">
+          <a href="#" class="details-link" data-go="details">View Details</a>
+          <button class="icon-btn" aria-label="Save book" style="color:#111923">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+          </button>
+        </div>
+      </article>
+    </section>
+
+    <section id="library" class="screen">
+      <header class="topbar">
+        <span></span>
+        <h1 class="section-title">My Book Shelf</h1>
+        <button class="icon-btn" aria-label="Notifications">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        </button>
+      </header>
+
+      <div class="library-panel">
+        <div class="library-count">You currently have <strong>5</strong> books in your library</div>
+
+        <article class="book-row" data-title="The Fourth Wing Rebecca Yarros">
+          <div class="rank">1</div>
+          <img class="row-cover" src="https://upload.wikimedia.org/wikipedia/en/d/dd/Fourth_Wing_Cover_Art.jpeg" alt="The Fourth Wing cover">
+          <div class="row-info">
+            <h3>The Fourth Wing</h3>
+            <p>Rebecca Yarros</p>
+            <div class="progress-label">2%</div>
+            <div class="progress"><span style="width:2%"></span></div>
+          </div>
+        </article>
+
+        <article class="book-row" data-title="Her Body and Other Parties Carmen Maria Machado">
+          <div class="rank">2</div>
+          <img class="row-cover" src="https://covers.openlibrary.org/b/id/10594766-L.jpg" alt="Her Body and Other Parties cover">
+          <div class="row-info">
+            <h3>Her Body and Other Parties</h3>
+            <p>Carmen Maria Machado</p>
+            <div class="progress-label">14%</div>
+            <div class="progress"><span style="width:14%"></span></div>
+          </div>
+        </article>
+
+        <article class="book-row" data-title="Frankenstein Mary Shelley">
+          <div class="rank">3</div>
+          <img class="row-cover" src="https://covers.openlibrary.org/b/id/12645122-L.jpg" alt="Frankenstein cover">
+          <div class="row-info">
+            <h3>Frankenstein</h3>
+            <p>Mary Shelley</p>
+            <div class="progress-label">75%</div>
+            <div class="progress"><span style="width:75%"></span></div>
+          </div>
+        </article>
+
+        <article class="book-row" data-title="Atomic Habits James Clear">
+          <div class="rank">4</div>
+          <img class="row-cover" src="https://covers.openlibrary.org/b/id/8231991-L.jpg" alt="Atomic Habits cover">
+          <div class="row-info">
+            <h3>Atomic Habits</h3>
+            <p>James Clear</p>
+            <div class="progress-label">0%</div>
+            <div class="progress"><span style="width:0%"></span></div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="details" class="screen details-screen">
+      <header class="topbar" style="padding:0 0 18px">
+        <button class="icon-btn" data-go="home" aria-label="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="brand">Book Details</div>
+        <button class="icon-btn" aria-label="Save book">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+        </button>
+      </header>
+
+      <article class="detail-card">
+        <div class="detail-hero">
+          <img src="https://upload.wikimedia.org/wikipedia/en/d/dd/Fourth_Wing_Cover_Art.jpeg" alt="The Fourth Wing cover">
+          <div>
+            <h1>The Fourth Wing</h1>
+            <p>Rebecca Yarros</p>
+            <div class="pill-row">
+              <span class="pill">Fantasy</span>
+              <span class="pill">4.8 ★</span>
+              <span class="pill">Unread: 98%</span>
+            </div>
+          </div>
+        </div>
+
+        <p class="description">
+          Enter the brutal and elite world of Basgiath War College, where dragon riders train, compete, and fight to survive. This MVP page gives users a clean book summary, progress tracking, and a clear reading action.
+        </p>
+
+        <button class="primary-action">Start Reading</button>
+      </article>
+    </section>
+
+    <nav class="bottom-nav" id="bottomNav" aria-label="Main navigation">
+      <button class="nav-item active" data-go="home" aria-label="Home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      </button>
+      <button class="nav-item" data-go="library" aria-label="Library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5V5a2 2 0 0 1 2-2h2v18H6a2 2 0 0 1-2-1.5Z"/><path d="M10 3h4v18h-4z"/><path d="m16 4 3.5 1 1 15-3.5 1z"/></svg>
+      </button>
+      <button class="nav-item" data-go="details" aria-label="Profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M20 21a8 8 0 0 0-16 0"/><circle cx="12" cy="7" r="4"/></svg>
+      </button>
+    </nav>
+  </main>
+
+  <script>
+    const screens = document.querySelectorAll('.screen');
+    const nav = document.getElementById('bottomNav');
+    const navItems = document.querySelectorAll('.nav-item');
+    const goButtons = document.querySelectorAll('[data-go]');
+    const searchInput = document.getElementById('searchInput');
+    const emptyState = document.getElementById('emptyState');
+    const recommendCard = document.getElementById('recommendCard');
+    const searchResults = document.getElementById('searchResults');
+    const randomBtn = document.getElementById('randomBtn');
+
+    const books = [
+      {
+        title: 'The Fourth Wing',
+        author: 'Rebecca Yarros',
+        genre: 'Fantasy',
+        progress: 2,
+        cover: 'https://upload.wikimedia.org/wikipedia/en/d/dd/Fourth_Wing_Cover_Art.jpeg'
+      },
+      {
+        title: 'Her Body and Other Parties',
+        author: 'Carmen Maria Machado',
+        genre: 'Short Stories',
+        progress: 14,
+        cover: 'https://covers.openlibrary.org/b/id/10594766-L.jpg'
+      },
+      {
+        title: 'Frankenstein',
+        author: 'Mary Shelley',
+        genre: 'Classic Horror',
+        progress: 75,
+        cover: 'https://covers.openlibrary.org/b/id/12645122-L.jpg'
+      },
+      {
+        title: 'Atomic Habits',
+        author: 'James Clear',
+        genre: 'Self Improvement',
+        progress: 0,
+        cover: 'https://covers.openlibrary.org/b/id/8231991-L.jpg'
+      }
+    ];
+
+    function showScreen(id) {
+      screens.forEach(screen => screen.classList.toggle('active', screen.id === id));
+      nav.classList.toggle('show', id !== 'login');
+      navItems.forEach(item => item.classList.toggle('active', item.dataset.go === id));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    goButtons.forEach(button => {
+      button.addEventListener('click', event => {
+        event.preventDefault();
+        showScreen(button.dataset.go);
+      });
+    });
+
+    function renderSearchResults(value) {
+      const query = value.trim().toLowerCase();
+      const matches = books.filter(book =>
+        `${book.title} ${book.author} ${book.genre}`.toLowerCase().includes(query)
+      );
+
+      searchResults.innerHTML = matches.map(book => `
+        <button class="result-item" data-go="details">
+          <img src="${book.cover}" alt="${book.title} cover">
+          <span>
+            <strong>${book.title}</strong>
+            <span>${book.author} • ${book.genre}</span>
+          </span>
+        </button>
+      `).join('');
+
+      searchResults.classList.toggle('show', query.length > 0 && matches.length > 0);
+      recommendCard.style.display = query ? 'none' : 'block';
+      emptyState.style.display = query && matches.length === 0 ? 'block' : 'none';
+
+      searchResults.querySelectorAll('[data-go]').forEach(button => {
+        button.addEventListener('click', () => showScreen(button.dataset.go));
+      });
+    }
+
+    searchInput?.addEventListener('input', () => {
+      renderSearchResults(searchInput.value);
+    });
+
+    randomBtn?.addEventListener('click', () => {
+      const randomBook = books[Math.floor(Math.random() * books.length)];
+      searchInput.value = randomBook.title;
+      renderSearchResults(randomBook.title);
+    });
+  </script>
+</body>
+</html>
